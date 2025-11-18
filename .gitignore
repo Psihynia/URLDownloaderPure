@@ -1,0 +1,11 @@
+build/
+*.exe
+*.o
+*.a
+*.so
+*.dll
+.vs/
+.idea/
+*.log
+downloads/
+test_downloads/
