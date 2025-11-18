@@ -1,0 +1,17 @@
+# Добавляем исходные файлы
+add_executable(URLDownloaderPure
+    main.cpp
+    Logger/Logger.cpp
+)
+
+# Настройка включения заголовков
+target_include_directories(URLDownloaderPure PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}
+)
+
+# Кросс-платформенные библиотеки
+if(WIN32)
+    target_link_libraries(URLDownloaderPure ${WS2_32_LIB})
+else()
+    target_link_libraries(URLDownloaderPure ${PTHREAD_LIB})
+endif()
