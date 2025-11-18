@@ -5,6 +5,7 @@
 #include "Logger/Logger.h"
 #include "FileManager/FileManager.h"
 #include "ThreadPool/ThreadPool.h"
+#include "HTTPClient/HTTPClient.h"
 
 void printUsage() {
     std::cout << "Usage: URLDownloaderPure <urls_file> <output_directory> <thread_count>" << std::endl;
@@ -84,6 +85,30 @@ int main(int argc, char* argv[]) {
         }
     } catch (const std::exception& e) {
         Logger::error("ThreadPool test failed: " + std::string(e.what()));
+    }
+    
+    // Тестируем HTTPClient
+    Logger::log("Testing HTTPClient...");
+    
+    try {
+        HTTPClient httpClient;
+        HTTPResponse response = httpClient.download("http://httpbin.org/json", 10000);
+        
+        Logger::log("HTTP Response: " + std::to_string(response.statusCode) + " " + response.statusMessage);
+        Logger::log("Content-Length: " + std::to_string(response.body.size()));
+        
+        if (response.statusCode == 200 && !response.body.empty()) {
+            std::string filename = FileManager::getUniqueFilename(outputDir, "http_test.json");
+            if (FileManager::writeFile(filename, response.body)) {
+                Logger::log("HTTP test file saved: " + filename);
+            } else {
+                Logger::error("Failed to save HTTP test file");
+            }
+        } else {
+            Logger::error("HTTP request failed with status: " + std::to_string(response.statusCode));
+        }
+    } catch (const std::exception& e) {
+        Logger::error("HTTPClient test failed: " + std::string(e.what()));
     }
     
     Logger::log("Program finished successfully");

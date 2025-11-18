@@ -1,10 +1,11 @@
 #include "Socket.h"
 #include <iostream>
 #include <stdexcept>
+#include <vector>
 
 #ifdef _WIN32
     #define close_socket(s) closesocket(s)
-    #define errno WSAGetLastError()
+    #define socketerrno WSAGetLastError()
 #else
     #define close_socket(s) close(s)
 #endif
@@ -86,48 +87,62 @@ bool Socket::send(const std::string& data) {
 }
 
 bool Socket::receive(std::vector<char>& buffer, size_t timeoutMs) {
-    buffer.resize(4096);
+    buffer.clear();
+    std::vector<char> tempBuffer(4096);
+    bool dataReceived = false;
     
+    // Получаем данные пока они есть
+    while (true) {
 #ifdef _WIN32
-    fd_set readfds;
-    FD_ZERO(&readfds);
-    FD_SET(socketfd, &readfds);
-    
-    timeval timeout;
-    timeout.tv_sec = timeoutMs / 1000;
-    timeout.tv_usec = (timeoutMs % 1000) * 1000;
-    
-    int result = select(0, &readfds, nullptr, nullptr, &timeout);
-    if (result <= 0) {
-        return false;
-    }
+        fd_set readfds;
+        FD_ZERO(&readfds);
+        FD_SET(socketfd, &readfds);
+        
+        timeval timeout;
+        timeout.tv_sec = timeoutMs / 1000;
+        timeout.tv_usec = (timeoutMs % 1000) * 1000;
+        
+        int result = select(0, &readfds, nullptr, nullptr, &timeout);
+        if (result <= 0) {
+            break; // Таймаут или ошибка
+        }
 #else
-    fd_set readfds;
-    FD_ZERO(&readfds);
-    FD_SET(socketfd, &readfds);
-    
-    timeval timeout;
-    timeout.tv_sec = timeoutMs / 1000;
-    timeout.tv_usec = (timeoutMs % 1000) * 1000;
-    
-    int result = select(socketfd + 1, &readfds, nullptr, nullptr, &timeout);
-    if (result <= 0) {
-        return false;
-    }
+        fd_set readfds;
+        FD_ZERO(&readfds);
+        FD_SET(socketfd, &readfds);
+        
+        timeval timeout;
+        timeout.tv_sec = timeoutMs / 1000;
+        timeout.tv_usec = (timeoutMs % 1000) * 1000;
+        
+        int result = select(socketfd + 1, &readfds, nullptr, nullptr, &timeout);
+        if (result <= 0) {
+            break;
+        }
 #endif
 
 #ifdef _WIN32
-    int bytesReceived = recv(socketfd, buffer.data(), (int)buffer.size(), 0);
+        int bytesReceived = recv(socketfd, tempBuffer.data(), (int)tempBuffer.size(), 0);
 #else
-    int bytesReceived = recv(socketfd, buffer.data(), buffer.size(), 0);
+        int bytesReceived = recv(socketfd, tempBuffer.data(), tempBuffer.size(), 0);
 #endif
 
-    if (bytesReceived > 0) {
-        buffer.resize(bytesReceived);
-        return true;
+        if (bytesReceived > 0) {
+            buffer.insert(buffer.end(), tempBuffer.begin(), tempBuffer.begin() + bytesReceived);
+            dataReceived = true;
+            
+            // Уменьшаем таймаут для следующих чтений
+            timeoutMs = 1000;
+        } else if (bytesReceived == 0) {
+            // Соединение закрыто
+            break;
+        } else {
+            // Ошибка
+            break;
+        }
     }
     
-    return false;
+    return dataReceived;
 }
 
 void Socket::close() {

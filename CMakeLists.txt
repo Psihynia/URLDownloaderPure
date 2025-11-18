@@ -9,10 +9,11 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # Кросс-платформенные настройки
 if(WIN32)
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /W4")
-    find_library(WS2_32_LIB ws2_32)
+    # Явно указываем библиотеки Winsock
+    set(WINSOCK_LIBRARIES ws2_32 iphlpapi)
 else()
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -pthread")
-    find_library(PTHREAD_LIB pthread)
+    set(PTHREAD_LIB pthread)
 endif()
 
 # Основная программа

@@ -16,7 +16,7 @@ target_include_directories(URLDownloaderPure PRIVATE
 
 # Кросс-платформенные библиотеки
 if(WIN32)
-    target_link_libraries(URLDownloaderPure ${WS2_32_LIB})
+    target_link_libraries(URLDownloaderPure ${WINSOCK_LIBRARIES})
 else()
     target_link_libraries(URLDownloaderPure ${PTHREAD_LIB})
 endif()
