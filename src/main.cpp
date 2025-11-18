@@ -1,6 +1,7 @@
 #include <iostream>
 #include <string>
 #include "Logger/Logger.h"
+#include "FileManager/FileManager.h"
 
 void printUsage() {
     std::cout << "Usage: URLDownloaderPure <urls_file> <output_directory> <thread_count>" << std::endl;
@@ -31,7 +32,30 @@ int main(int argc, char* argv[]) {
     Logger::log("  Output directory: " + outputDir);
     Logger::log("  Thread count: " + threadCountStr);
     
-    // TODO: Реализовать загрузку файлов
+    // Тестируем FileManager
+    Logger::log("Testing FileManager...");
+    
+    if (FileManager::createDirectory(outputDir)) {
+        Logger::log("Directory created successfully: " + outputDir);
+        
+        // Тест безопасного имени файла
+        std::string safeName = FileManager::generateSafeFilename("file<with>invalid*chars?.txt");
+        Logger::log("Safe filename generated: " + safeName);
+        
+        // Тест уникального имени
+        std::string uniqueName = FileManager::getUniqueFilename(outputDir, "test_file.txt");
+        Logger::log("Unique filename: " + uniqueName);
+        
+        // Тест записи файла
+        std::vector<char> testData = {'T', 'e', 's', 't', ' ', 'd', 'a', 't', 'a'};
+        if (FileManager::writeFile(uniqueName, testData)) {
+            Logger::log("Test file written successfully: " + uniqueName);
+        } else {
+            Logger::error("Failed to write test file");
+        }
+    } else {
+        Logger::error("Failed to create directory: " + outputDir);
+    }
     
     Logger::log("Program finished successfully");
     return 0;
