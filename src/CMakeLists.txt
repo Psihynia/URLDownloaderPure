@@ -2,6 +2,7 @@
 add_executable(URLDownloaderPure
     main.cpp
     Logger/Logger.cpp
+    FileManager/FileManager.cpp
 )
 
 # Настройка включения заголовков
