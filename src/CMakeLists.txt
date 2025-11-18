@@ -4,6 +4,9 @@ add_executable(URLDownloaderPure
     Logger/Logger.cpp
     FileManager/FileManager.cpp
     ThreadPool/ThreadPool.cpp
+    HTTPClient/URLParser.cpp
+    HTTPClient/Socket.cpp
+    HTTPClient/HTTPClient.cpp
 )
 
 # Настройка включения заголовков
