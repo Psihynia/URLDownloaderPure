@@ -1,7 +1,10 @@
 #include <iostream>
 #include <string>
+#include <thread>
+#include <chrono>
 #include "Logger/Logger.h"
 #include "FileManager/FileManager.h"
+#include "ThreadPool/ThreadPool.h"
 
 void printUsage() {
     std::cout << "Usage: URLDownloaderPure <urls_file> <output_directory> <thread_count>" << std::endl;
@@ -55,6 +58,32 @@ int main(int argc, char* argv[]) {
         }
     } else {
         Logger::error("Failed to create directory: " + outputDir);
+    }
+    
+    // Тестируем ThreadPool
+    Logger::log("Testing ThreadPool...");
+    
+    try {
+        ThreadPool pool(2);
+        std::vector<std::future<int>> results;
+        
+        for (int i = 0; i < 5; ++i) {
+            results.emplace_back(
+                pool.enqueue([i] {
+                    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+                    return i * i;
+                })
+            );
+        }
+        
+        pool.waitAll();
+        
+        Logger::log("ThreadPool test completed");
+        for (size_t i = 0; i < results.size(); ++i) {
+            Logger::log("Task " + std::to_string(i) + " result: " + std::to_string(results[i].get()));
+        }
+    } catch (const std::exception& e) {
+        Logger::error("ThreadPool test failed: " + std::string(e.what()));
     }
     
     Logger::log("Program finished successfully");
